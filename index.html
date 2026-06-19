@@ -15,35 +15,27 @@
         <h1>Sistema de Comandas</h1>
         <p>Panel de administración de restaurante</p>
     </header>
-
     <main class="dashboard">
         <section class="panel panel-mesas" aria-label="Sección de mesas">
             <div class="panel-header">
                 <h2><i class="fa-solid fa-chair" aria-hidden="true"></i> Mesas</h2>
                 <span class="badge" id="numero-mesas">12 mesas</span>
             </div>
-
             <div class="mesas-grid">
-
             </div>
         </section>
-
         <section class="panel panel-menu" aria-label="Sección de menú">
             <div class="panel-header">
                 <h2><i class="fa-solid fa-receipt" aria-hidden="true"></i> Menú</h2>
                 <span class="badge">8 productos</span>
             </div>
-
             <div class="menu-grid">
-
             </div>
         </section>
-
         <aside class="panel panel-comanda d-none" aria-label="Comanda actual">
             <div class="panel-header">
                 <h2 id="titulo-mesa"></h2>
             </div>
-
             <section class="mesa-detalle" aria-label="Detalle de mesa seleccionada">
                 <div class="mesa-detalle-head">
                     <p class="mesa-detalle-titulo"><i class="fa-solid fa-chair"></i> Mesa seleccionada</p>
@@ -59,10 +51,8 @@
                     <button type="button" class="btn unir-mesa"><i class="fa-solid fa-link"></i> Unir mesa</button>
                 </div>
             </section>
-
             <div class="tabla d-none" id="tabla-wrap">
                 <div class="tabla-wrap">
-
                     <table>
                         <thead>
                             <tr>
@@ -72,34 +62,29 @@
                                 <th>Subtotal</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="tablapedido">
                             <tr>
                                 <td>1</td>
                                 <td>Pizza Margarita</td>
                                 <td>Q65</td>
                                 <td>Q65</td>
                             </tr>
-                            <tr>
-                                <td>2</td>
-                                <td>Limonada</td>
-                                <td>Q18</td>
-                                <td>Q36</td>
-                            </tr>
+
+
                         </tbody>
                     </table>
                 </div>
-
                 <div class="totales">
-                    <p><span>Subtotal:</span> <strong>Q101</strong></p>
-                    <p><span>Impuestos:</span> <strong>Q12</strong></p>
+                    <p><span>Subtotal:</span> <strong id="subotal">Q101</strong></p>
+                    <p><span>Impuestos:</span> <strong id="impuestos">Q12</strong></p>
                     <p class="total"><span><i class="fa-solid fa-money-bill-wave"></i> Total:</span>
-                        <strong>Q113</strong>
+                        <strong id="total">Q113</strong>
                     </p>
                 </div>
-
                 <div class="acciones">
                     <button type="button" class="btn cobrar">Cobrar</button>
                     <button type="button" class="btn cancelar">Cancelar Comanda</button>
+                    <button type="button" class="btn cerrarmesa">cerrar mesa</button>
                 </div>
             </div>
         </aside>

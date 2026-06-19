@@ -443,3 +443,13 @@ th {
         grid-template-columns: 1fr;
     }
 }
+
+.d-none {
+    display: none;
+}
+
+article p,
+article span,
+article h3 {
+    pointer-events: none;
+}

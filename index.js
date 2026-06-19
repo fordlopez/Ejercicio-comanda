@@ -4,7 +4,6 @@ const estados = {
     'Pendiente': 'Pendiente de Pago'
 }
 
-
 class Producto {
     #id;
     #nombre;
@@ -16,51 +15,32 @@ class Producto {
         this.#id = Date.now() + Math.ceil(Math.random() * 1000)
     }
 
-    get nombre() {
-        return this.#nombre;
-    }
+    get nombre() { return this.#nombre }
+    get precio() { return this.#precio.toFixed(2) }
+    get id() { return this.#id }
 
-    get precio() {
-        return this.#precio.toFixed(2);
-    }
-
-    get id() {
-        return this.#id
-    }
-
-    notificarAEstacion() {
-        console.log("Enviar a Cocina")
-    }
+    notificarAEstacion() { console.log("Enviar a Cocina") }
 }
 
 class BebidaCaliente extends Producto {
     #tipo;
-    constructor(nombre, precio) { // FIX: faltaban los parámetros, el constructor no recibía nada
-        super(nombre, precio)    // FIX: faltaba super() — una clase que extiende otra DEBE llamar a super() antes de usar "this"
+    constructor(nombre, precio) {
+        super(nombre, precio)
         this.#tipo = 'Bebida Caliente'
     }
 }
 
 class BebidaFria extends Producto {
     #tipo;
-    constructor(nombre, precio) { // FIX: mismo problema que arriba
-        super(nombre, precio)     // FIX: faltaba super()
+    constructor(nombre, precio) {
+        super(nombre, precio)
         this.#tipo = 'Bebida Fria'
     }
-
-    notificarAEstacion() {
-        console.log("Enviar al Bar")
-    }
+    notificarAEstacion() { console.log("Enviar al Bar") }
 }
 
 class Mesa {
-    #nombre;
-    #estado;
-    #comandas;
-    #total;
-    #personas;
-    #id;
-    #mesasUnidas;
+    #nombre; #estado; #comandas; #total; #personas; #id; #mesasUnidas;
 
     constructor(nombre, personas) {
         this.#nombre = nombre
@@ -72,33 +52,15 @@ class Mesa {
         this.#id = Math.ceil(Math.random() * 1000) + Date.now()
     }
 
-    get nombre() {
-        return this.#nombre;
-    }
+    get nombre() { return this.#nombre }
+    get estado() { return this.#estado }
+    get id() { return this.#id }
+    get personas() { return this.#personas }
+    get mesasUnidas() { return this.#mesasUnidas }
+    get comandas() { return this.#comandas }
 
-    get estado() {
-        return this.#estado;
-    }
-
-    get id() {
-        return this.#id;
-    }
-
-    get personas() {
-        return this.#personas
-    }
-
-    get mesasUnidas() {
-        return this.#mesasUnidas
-    }
-
-    get comandas() {
-        return this.#comandas
-    }
-
-    cobrarMesa() {
-        this.#cambiarEstado(estados.Libre)
-    }
+    cobrarMesa() { this.#cambiarEstado(estados.Libre) }
+    aperturarMesa() { this.#cambiarEstado(estados.Ocupada) }
 
     #cambiarEstado(estado) {
         if (estados[estado] != undefined) {
@@ -106,7 +68,6 @@ class Mesa {
         } else {
             throw new Error('Estado no Autorizado')
         }
-
     }
 
     ingresarComanda(comanda) {
@@ -114,18 +75,14 @@ class Mesa {
     }
 
     eliminarComanda() {
-
-    }
-
-    aperturarMesa() {
-        this.#cambiarEstado(estados.Ocupada)
+        this.#comandas.pop()
     }
 
     muestrame() {
         tituloMesa.innerHTML = `<i class="fa-solid fa-ticket" aria-hidden="true"></i> Comanda ${this.nombre}`
-
-        mesaDetalleInfo.innerHTML = `  <p><strong>Mesa:</strong> ${this.nombre.split(' ')[1]} </p>
-            <p><strong>Capacidad:</strong> ${this.personas}   comensales</p>`
+        mesaDetalleInfo.innerHTML = `
+            <p><strong>Mesa:</strong> ${this.nombre.split(' ')[1]}</p>
+            <p><strong>Capacidad:</strong> ${this.personas} comensales</p>`
         estadoMesa.innerHTML = this.estado
         estadoMesa.className = `mesa-estado ${this.estado.toLowerCase()}`
 
@@ -144,7 +101,6 @@ class Mesa {
         tablaWrap.classList.remove('d-none')
         totales.classList.remove('d-none')
         acciones.classList.remove('d-none')
-
     }
 
     unirme(ids) {
@@ -152,15 +108,12 @@ class Mesa {
     }
 }
 
-
 class Restaurante {
-    #nombre;
-    #mesasNo;
-    #mesas;
+    #nombre; #mesasNo; #mesas;
 
     constructor(nombre, mesas) {
-        this.#mesasNo = mesas;
-        this.#nombre = nombre;
+        this.#mesasNo = mesas
+        this.#nombre = nombre
         this.#mesas = this.crearMesas()
     }
 
@@ -169,124 +122,170 @@ class Restaurante {
         for (let i = 1; i <= this.#mesasNo; i++) {
             mesas.push(new Mesa(`Mesa ${i}`, 4))
         }
-
         return mesas
     }
 
-    get mesasNo() {
-        return this.#mesasNo;
-    }
-
-    get mesas() {
-        return this.#mesas;
-    }
+    get mesasNo() { return this.#mesasNo }
+    get mesas() { return this.#mesas }
 
     normalizeMesasHTML() {
         let html = ''
-
         for (let item of this.#mesas) {
             html += `<article data-id=${item.id} class="mesa-card ${item.estado.toLowerCase()}">
                         <h3 data-id=${item.id}>${item.nombre}</h3>
                         <p data-id=${item.id}><span class="dot"></span> ${item.estado}</p>
                      </article>`
         }
-        return html;
+        return html
     }
 }
 
 class Pedido {
-    #cantidad;
-    #subtotal;
-    #nombre;
-    #precio;
+    #cantidad; #nombre; #precio;
 
     constructor(cantidad, nombre, precio) {
-        this.#cantidad = cantidad;
+        this.#cantidad = cantidad
         this.#nombre = nombre
         this.#precio = precio
     }
 
-    get subtotal() {
-        return this.#cantidad * this.#precio
-    }
+    get subtotal() { return this.#cantidad * this.#precio }
+    get cantidad() { return this.#cantidad }
+    get nombre() { return this.#nombre }
+    get precio() { return this.#precio }
+
+    set cantidad(value) { this.#cantidad = value }
 }
 
 class Comanda {
     #pedidos;
     #mesas;
+    #impuesto = 0.05;
+    #estado;
 
-    constructor(mesa) { //mesas sera un arreglo
+    constructor(mesa) {
         this.#pedidos = []
-        this.#mesas = [mesa] // FIX: se recibía un solo id (número) y se guardaba tal cual, no como arreglo.
-        // agregarMesa() usa spread (...) sobre #mesas, lo cual solo funciona con arreglos.
-        // Envolver "mesa" en [] garantiza que #mesas siempre sea iterable.
+
+        this.#mesas = Array.isArray(mesa) ? mesa : [mesa]
+        this.#estado = 'pendiente'
     }
 
-    get pedidos() { // FIX: faltaba este getter — se usa mesaSeleccionada.comandas[0] pero nunca se podía leer pedidos desde afuera
-        return this.#pedidos
+    get pedidos() { return this.#pedidos }
+
+    get subtotal() {
+        return this.#pedidos.reduce((acumulador, actual) => acumulador + actual.subtotal, 0)
     }
 
     agregarPedido(pedido) {
-        this.#pedidos = [...this.#pedidos, pedido]
+        let pedidoEncontrado = this.#pedidos.find(item => item.nombre == pedido.nombre)
+        if (pedidoEncontrado == undefined) {
+            this.#pedidos = [...this.#pedidos, pedido]
+        } else {
+            pedidoEncontrado.cantidad++
+        }
     }
 
     agregarMesa(mesa) {
         this.#mesas = [...this.#mesas, mesa]
     }
 
+    renderizar() {
+        let html = ''
+        for (let pedido of this.#pedidos) {
+            html += `<tr>
+                        <td>${pedido.cantidad}</td>
+                        <td>${pedido.nombre}</td>
+                        <td>Q${Number(pedido.precio).toFixed(2)}</td>
+                        <td>Q${pedido.subtotal.toFixed(2)}</td>
+                     </tr>`
+        }
+        tablapedido.innerHTML = html
+
+        const sub = this.subtotal
+        const imp = sub * this.#impuesto
+        const tot = sub + imp
+
+        subotal.textContent = `Q${sub.toFixed(2)}`
+        impuestos.textContent = `Q${imp.toFixed(2)}`
+        total.textContent = `Q${tot.toFixed(2)}`
+    }
+    cobrar() {
+        this.#estado = 'preparando'
+        tablapedido.innerHTML = ''
+        subotal.textContent = `Q0.00`
+        impuestos.textContent = `Q0.00`
+        total.textContent = `Q0.00`
+        alert('comanda enviada')
+    }
 }
 
-//Objetos
+// ─── Objetos ──────────────────────────────────────────────────────────────────
 const restaurante = new Restaurante('El gordo', 8)
 const productos = [
     new Producto('Cafe Late', 25),
     new Producto('Trago Ruso', 20)
 ]
 
-///DOM
+// ─── Selectores DOM ───────────────────────────────────────────────────────────
 let contenedorMesas = document.querySelector('.mesas-grid')
-let contenedorNoMesas = document.querySelector('#numero-mesas') // FIX: el HTML tiene id="numero-mesas", no la clase ".badge" (hay varios .badge en el HTML)
-let tituloMesa = document.querySelector('#titulo-mesa') // FIX: el HTML usa id="titulo-mesa", el JS buscaba "#tituloMesa" (no existe)
+let contenedorNoMesas = document.querySelector('#numero-mesas')
+let tituloMesa = document.querySelector('#titulo-mesa')
 let mesaDetalleInfo = document.querySelector('.mesa-detalle-info')
 let estadoMesa = document.querySelector('.mesa-estado')
 let panelComanda = document.querySelector('.panel-comanda')
 let detalleMesaAcciones = document.querySelector('.mesa-detalle-acciones')
 let botonUnirMesa = document.querySelector('.unir-mesa')
-let tablaWrap = document.querySelector('#tabla-wrap') // FIX: el HTML tiene dos elementos con clase "tabla-wrap" (uno con id="tabla-wrap" que es el que se oculta/muestra, y un div interno con la misma clase). Apuntamos al que tiene el id, que es el correcto para mostrar/ocultar
+let tablaWrap = document.querySelector('#tabla-wrap')
 let mesaDetalle = document.querySelector('.mesa-detalle')
 let totales = document.querySelector('.totales')
 let acciones = document.querySelector('.acciones')
 let menuGrid = document.querySelector('.menu-grid')
+let tablapedido = document.querySelector('#tablapedido')
+let subotal = document.querySelector('#subotal')
+let impuestos = document.querySelector('#impuestos')
+let total = document.querySelector('#total')
+let cobrar = document.querySelector('.cobrar')
+let cerrarmesa = document.querySelector('.cerrarmesa')
+let btnbircunta = document.querySelector('.abrir-cuenta')
 
+// ─── Inicialización ───────────────────────────────────────────────────────────
 contenedorMesas.innerHTML = restaurante.normalizeMesasHTML()
 contenedorNoMesas.textContent = `${restaurante.mesasNo} Mesas`
+
 let mesaActualSeleccionada;
 let mesaSeleccionada;
+
+// ─── Click en mesas ───────────────────────────────────────────────────────────
 let btnEvento = (event) => {
     if (mesaActualSeleccionada != undefined) {
         mesaActualSeleccionada.style = ''
     }
 
     mesaSeleccionada = restaurante.mesas.find(item => item.id == event.target.dataset.id)
-    if (mesaSeleccionada == undefined) return // FIX: si se hace click fuera de una mesa (dataset.id vacío), evita que truene en la línea siguiente
+    if (mesaSeleccionada == undefined) return
 
     event.target.style = 'background: green'
+
     if (mesaSeleccionada.estado == estados.Libre) {
         mesaSeleccionada.muestrame()
     } else {
         mesaSeleccionada.mostrarCuenta()
+        mesaSeleccionada.comandas[mesaSeleccionada.comandas.length - 1].renderizar()
     }
 
     mesaActualSeleccionada = event.target
 }
 
 let btnEventoRojo = (event) => {
+    if (!event.target.dataset.id) return
+
     event.target.style = 'background-color: red'
     mesaSeleccionada.unirme(event.target.dataset.id)
 }
 
 contenedorMesas.addEventListener('click', btnEvento)
 
+// ─── Unir mesas ───────────────────────────────────────────────────────────
 let click = false;
 
 botonUnirMesa.addEventListener('click', (event) => {
@@ -294,14 +293,14 @@ botonUnirMesa.addEventListener('click', (event) => {
     contenedorMesas.addEventListener('click', btnEventoRojo)
 
     if (click) {
-        let comandaObjeto = new Comanda(mesaSeleccionada.id)
+        let comandaObjeto = new Comanda([mesaSeleccionada.id])
         for (let i = 0; i < mesaSeleccionada.mesasUnidas.length; i++) {
             let mesaAUnir = restaurante.mesas.find(item => item.id == mesaSeleccionada.mesasUnidas[i])
-            mesaAUnir.aperturarMesa();
+            mesaAUnir.aperturarMesa()
             mesaAUnir.ingresarComanda(comandaObjeto)
             comandaObjeto.agregarMesa(mesaAUnir.id)
         }
-        mesaSeleccionada.aperturarMesa();
+        mesaSeleccionada.aperturarMesa()
         mesaSeleccionada.ingresarComanda(comandaObjeto)
         contenedorMesas.innerHTML = restaurante.normalizeMesasHTML()
 
@@ -310,55 +309,79 @@ botonUnirMesa.addEventListener('click', (event) => {
         contenedorMesas.removeEventListener('click', btnEventoRojo)
         contenedorMesas.addEventListener('click', btnEvento)
         mesaSeleccionada.mostrarCuenta()
+        comandaObjeto.renderizar()
     } else {
         botonUnirMesa.textContent = "Unir Mesas"
         botonUnirMesa.style = 'background-color: skyblue'
-        // FIX: se eliminó la línea que sobreescribía mesaSeleccionada usando event.target.dataset.id.
-        // event.target aquí es el BOTÓN "Unir Mesas", no una mesa del grid, así que esa búsqueda
-        // no encontraba una mesa nueva — solo volvía a asignar la misma mesa ya seleccionada
-        // (porque el botón guarda el data-id de la mesa actual desde muestrame()).
-        // mesaSeleccionada ya tiene el valor correcto desde antes de hacer clic en este botón.
+        click = true
     }
-    click = true
-
 })
 
+// ─── Render del menú ──────────────────────────────────────────────────────────
 let productosHTML = ''
 for (let producto of productos) {
     productosHTML += `
-              <article class="producto-card">
-            <img
-              src="https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?auto=format&fit=crop&w=800&q=80"
-              alt="Pizza Margarita"
-            />
+        <article class="producto-card">
+            <img src="https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?auto=format&fit=crop&w=800&q=80" alt="Pizza Margarita"/>
             <div class="producto-info">
               <h3>${producto.nombre}</h3>
-              <p class="categoria comida">
-                <i class="fa-solid fa-utensils"></i> Comida
-              </p>
-              <p class="precio">${producto.precio}</p>
+              <p class="categoria comida"><i class="fa-solid fa-utensils"></i> Comida</p>
+              <p class="precio">Q${producto.precio}</p>
               <button data-id=${producto.id} type="button">Agregar</button>
             </div>
-          </article>
-    `
-
+        </article>`
 }
 menuGrid.innerHTML = productosHTML
 
+// ─── Agregar producto a comanda ───────────────────────────────────────────────
 menuGrid.addEventListener('click', (event) => {
     if (event.target.type == 'button') {
-        console.log(event.target.dataset.id)
-        //buscar que producto seleccionaron
         let producto = productos.find(item => item.id == event.target.dataset.id)
-        //Crear un Pedido
         const pedido = new Pedido(1, producto.nombre, producto.precio)
-        //Agregar el Pedido a la Comanda
-        console.log(mesaSeleccionada)
-        if (mesaSeleccionada && mesaSeleccionada.comandas[0]) { // FIX: si no hay mesa seleccionada o aún no tiene comanda abierta, esto tronaba al leer comandas[0]
-            mesaSeleccionada.comandas[0].agregarPedido(pedido)
-        }
-        //Dibujar el Pedido en la Comanda
-        console.log(mesaSeleccionada)
 
+        if (mesaSeleccionada && mesaSeleccionada.comandas[mesaSeleccionada.comandas.length - 1]) {
+            mesaSeleccionada.comandas[mesaSeleccionada.comandas.length - 1].agregarPedido(pedido)
+            mesaSeleccionada.comandas[mesaSeleccionada.comandas.length - 1].renderizar()
+        } else {
+            alert("el error")
+        }
     }
+})
+
+// ─── Cobrar ───────────────────────────────────────────────────────────────────
+cobrar.addEventListener('click', () => {
+    mesaSeleccionada.comandas[mesaSeleccionada.comandas.length - 1].cobrar()
+
+    const nuevaComanda = new Comanda([mesaSeleccionada.id])
+    mesaSeleccionada.ingresarComanda(nuevaComanda)
+
+    for (let i = 0; i < mesaSeleccionada.mesasUnidas.length; i++) {
+        let mesaAUnir = restaurante.mesas.find(item => item.id == mesaSeleccionada.mesasUnidas[i])
+        mesaAUnir.ingresarComanda(nuevaComanda)
+    }
+    cerrarmesa.disabled = false
+})
+
+// ─── Cerrar mesa ──────────────────────────────────────────────────────────────
+cerrarmesa.addEventListener('click', () => {
+    mesaSeleccionada.cobrarMesa()
+
+    for (let i = 0; i < mesaSeleccionada.mesasUnidas.length; i++) {
+        let mesaAUnir = restaurante.mesas.find(item => item.id == mesaSeleccionada.mesasUnidas[i])
+        mesaAUnir.cobrarMesa()
+    }
+
+    mesaSeleccionada.eliminarComanda()
+    contenedorMesas.innerHTML = restaurante.normalizeMesasHTML()
+    panelComanda.classList.add('d-none')
+})
+
+// ─── Abrir cuenta ─────────────────────────────────────────────────────────────
+btnbircunta.addEventListener('click', () => {
+    mesaSeleccionada.aperturarMesa()
+    let comandoObjeto = new Comanda([mesaSeleccionada.id])
+    comandoObjeto.agregarMesa(mesaSeleccionada.id)
+    mesaSeleccionada.ingresarComanda(comandoObjeto)
+    contenedorMesas.innerHTML = restaurante.normalizeMesasHTML()
+    mesaSeleccionada.mostrarCuenta()
 })
