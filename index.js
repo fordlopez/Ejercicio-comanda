@@ -105,6 +105,11 @@ class Mesa {
 
     unirme(ids) {
         this.#mesasUnidas = [...this.#mesasUnidas, ids]
+
+        let mesaQueEstoyUniendo = restaurante.mesas.find(mesa => mesa.id == ids)
+        if (mesaQueEstoyUniendo && !mesaQueEstoyUniendo.mesasUnidas.includes(this.id)) {
+            mesaQueEstoyUniendo.unirme(this.id)
+        }
     }
 }
 
@@ -165,7 +170,6 @@ class Comanda {
 
     constructor(mesa) {
         this.#pedidos = []
-
         this.#mesas = Array.isArray(mesa) ? mesa : [mesa]
         this.#estado = 'pendiente'
     }
@@ -209,6 +213,7 @@ class Comanda {
         impuestos.textContent = `Q${imp.toFixed(2)}`
         total.textContent = `Q${tot.toFixed(2)}`
     }
+
     cobrar() {
         this.#estado = 'preparando'
         tablapedido.innerHTML = ''
@@ -248,6 +253,9 @@ let cobrar = document.querySelector('.cobrar')
 let cerrarmesa = document.querySelector('.cerrarmesa')
 let btnbircunta = document.querySelector('.abrir-cuenta')
 
+
+let modoSeleccion = false
+
 // ─── Inicialización ───────────────────────────────────────────────────────────
 contenedorMesas.innerHTML = restaurante.normalizeMesasHTML()
 contenedorNoMesas.textContent = `${restaurante.mesasNo} Mesas`
@@ -257,18 +265,22 @@ let mesaSeleccionada;
 
 // ─── Click en mesas ───────────────────────────────────────────────────────────
 let btnEvento = (event) => {
+    let mesaEncontrada = restaurante.mesas.find(item => item.id == event.target.dataset.id)
+    if (mesaEncontrada == undefined) return
+
+    mesaSeleccionada = mesaEncontrada
+
     if (mesaActualSeleccionada != undefined) {
         mesaActualSeleccionada.style = ''
     }
-
-    mesaSeleccionada = restaurante.mesas.find(item => item.id == event.target.dataset.id)
-    if (mesaSeleccionada == undefined) return
 
     event.target.style = 'background: green'
 
     if (mesaSeleccionada.estado == estados.Libre) {
         mesaSeleccionada.muestrame()
+        cobrar.disabled = true
     } else {
+        cobrar.disabled = false
         mesaSeleccionada.mostrarCuenta()
         mesaSeleccionada.comandas[mesaSeleccionada.comandas.length - 1].renderizar()
     }
@@ -279,13 +291,21 @@ let btnEvento = (event) => {
 let btnEventoRojo = (event) => {
     if (!event.target.dataset.id) return
 
+    let mesaSeleccionadaActual = restaurante.mesas.find(item => item.id == event.target.dataset.id)
+    if (!mesaSeleccionadaActual) return
+
+    if (mesaSeleccionadaActual.estado == estados.Ocupada) {
+        alert('Selecciona una mesa libre')
+        return
+    }
+
     event.target.style = 'background-color: red'
     mesaSeleccionada.unirme(event.target.dataset.id)
 }
 
 contenedorMesas.addEventListener('click', btnEvento)
 
-// ─── Unir mesas ───────────────────────────────────────────────────────────
+// ─── Unir mesas ───────────────────────────────────────────────────────────────
 let click = false;
 
 botonUnirMesa.addEventListener('click', (event) => {
@@ -293,6 +313,7 @@ botonUnirMesa.addEventListener('click', (event) => {
     contenedorMesas.addEventListener('click', btnEventoRojo)
 
     if (click) {
+        modoSeleccion = false
         let comandaObjeto = new Comanda([mesaSeleccionada.id])
         for (let i = 0; i < mesaSeleccionada.mesasUnidas.length; i++) {
             let mesaAUnir = restaurante.mesas.find(item => item.id == mesaSeleccionada.mesasUnidas[i])
@@ -314,6 +335,14 @@ botonUnirMesa.addEventListener('click', (event) => {
         botonUnirMesa.textContent = "Unir Mesas"
         botonUnirMesa.style = 'background-color: skyblue'
         click = true
+        modoSeleccion = true
+
+        const ultimaComanda = mesaSeleccionada.comandas[mesaSeleccionada.comandas.length - 1]
+        if (ultimaComanda && ultimaComanda.pedidos.length > 0) {
+            cobrar.disabled = false
+        } else {
+            cobrar.disabled = true
+        }
     }
 })
 
@@ -336,6 +365,7 @@ menuGrid.innerHTML = productosHTML
 // ─── Agregar producto a comanda ───────────────────────────────────────────────
 menuGrid.addEventListener('click', (event) => {
     if (event.target.type == 'button') {
+        cobrar.disabled = false
         let producto = productos.find(item => item.id == event.target.dataset.id)
         const pedido = new Pedido(1, producto.nombre, producto.precio)
 
@@ -357,9 +387,11 @@ cobrar.addEventListener('click', () => {
 
     for (let i = 0; i < mesaSeleccionada.mesasUnidas.length; i++) {
         let mesaAUnir = restaurante.mesas.find(item => item.id == mesaSeleccionada.mesasUnidas[i])
-        mesaAUnir.ingresarComanda(nuevaComanda)
+        if (mesaAUnir) mesaAUnir.ingresarComanda(nuevaComanda)
     }
+
     cerrarmesa.disabled = false
+    cobrar.disabled = true
 })
 
 // ─── Cerrar mesa ──────────────────────────────────────────────────────────────
@@ -368,7 +400,7 @@ cerrarmesa.addEventListener('click', () => {
 
     for (let i = 0; i < mesaSeleccionada.mesasUnidas.length; i++) {
         let mesaAUnir = restaurante.mesas.find(item => item.id == mesaSeleccionada.mesasUnidas[i])
-        mesaAUnir.cobrarMesa()
+        if (mesaAUnir) mesaAUnir.cobrarMesa()
     }
 
     mesaSeleccionada.eliminarComanda()
@@ -384,4 +416,5 @@ btnbircunta.addEventListener('click', () => {
     mesaSeleccionada.ingresarComanda(comandoObjeto)
     contenedorMesas.innerHTML = restaurante.normalizeMesasHTML()
     mesaSeleccionada.mostrarCuenta()
+    comandoObjeto.renderizar()
 })
